@@ -32,11 +32,16 @@ https://frp-oil.com:54935/dtsMaster/wind_tunnel
 
    在工程目录打开 ESP-IDF PowerShell 或 VS Code 的 ESP-IDF Terminal：
 
+   > ESP-IDF PowerShell 启动后可能默认停在 `D:\Espressif\frameworks\esp-idf-v5.4.5` 之类的安装目录。该目录不是工程目录，直接运行 `idf.py` 会报 `Current directory ... is not buildable`。必须先 `cd` 到本仓库根目录。也不要使用普通 `cmd.exe`，那里没有加载 ESP-IDF 环境，会报 `idf.py` 不是可运行命令。
+
    ```powershell
-   # 全新拉取工程、还没有 sdkconfig 时先执行
+   # 先进入本仓库根目录；不要在 ESP-IDF 安装目录执行 idf.py
+   cd <本仓库根目录>
+
+   # 全新拉取工程、还没有 sdkconfig 时先执行一次
    idf.py set-target esp32s3
 
-   # 已有 sdkconfig 时直接执行 menuconfig，不要重复执行 set-target
+   # 已有 sdkconfig 时只执行 menuconfig；不要重复执行 set-target，否则会重置 WiFi/IP 配置
    idf.py menuconfig
    ```
 
@@ -116,7 +121,11 @@ esp32s3_wt_hello/
 
 ## 配置 WiFi 和服务器 IP
 
-在工程目录打开 ESP-IDF PowerShell（或 VS Code 的 ESP-IDF Terminal）：
+在工程目录打开 ESP-IDF PowerShell（或 VS Code 的 ESP-IDF Terminal）。注意先确认当前目录是本仓库根目录；**不要停在 ESP-IDF 安装目录执行 `idf.py`**（否则会报 `Current directory ... is not buildable`）。普通 `cmd.exe` 中也没有 `idf.py` 命令。
+
+```powershell
+cd <本仓库根目录>
+```
 
 ```powershell
 # 如果 sdkconfig 已经存在（当前工作区已生成），不要重复执行 set-target，直接 menuconfig
