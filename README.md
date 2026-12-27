@@ -18,6 +18,60 @@ https://frp-oil.com:54935/dtsMaster/wind_tunnel
 
 后续需要换成正式数据包格式、接上位机 Web 前端，再把“手填 IP”替换成 UDP 自动发现。
 
+> **文档维护约定**：每次修改固件功能、配置项、日志、协议、依赖、编译烧录方式或上位机接口后，必须同步更新本文件的“当前如何使用”章节。只改代码、不改使用方法，视为该次更新未完成。
+
+## 当前如何使用
+
+1. **准备**
+   - ESP32-S3 开发板通过 USB 连接电脑，确认串口号（Windows 设备管理器中为 COMx）。
+   - 电脑安装 ESP-IDF 5.4.x，当前验证环境为 5.4.5。
+   - 电脑和 ESP32-S3 连接同一个局域网，ESP32-S3 只支持 2.4 GHz WiFi。
+   - 启动上位机服务端（代码见上方上位机仓库链接），确认显示“运行中”，并记下上位机的 IPv4 地址。
+
+2. **配置 WiFi 和上位机地址**
+
+   在工程目录打开 ESP-IDF PowerShell 或 VS Code 的 ESP-IDF Terminal：
+
+   ```powershell
+   # 全新拉取工程、还没有 sdkconfig 时先执行
+   idf.py set-target esp32s3
+
+   # 已有 sdkconfig 时直接执行 menuconfig，不要重复执行 set-target
+   idf.py menuconfig
+   ```
+
+   在 `Wind Tunnel hello demo` 菜单中填写：
+
+   ```text
+   WiFi SSID (2.4 GHz)          填 WiFi 名称
+   WiFi password                填 WiFi 密码
+   Upper computer IPv4 address  填上位机当前 IPv4
+   Upper computer TCP port      默认 9000
+   ```
+
+   保存并退出。`sdkconfig` 包含 WiFi 密码，已被 `.gitignore` 忽略，不要提交。
+
+3. **编译、烧录并看日志**
+
+   ```powershell
+   idf.py build
+   idf.py -p COMx flash monitor
+   ```
+
+   把 `COMx` 换成实际串口，例如 `COM5`。
+
+4. **确认运行**
+
+   固件连接 WiFi 和上位机的 9000 端口后，会先发送 `hello`，之后每 5 秒在 `world`、`hello` 之间切换，TCP 连接保持不断开。
+
+   - ESP32 串口应出现 `TCP connected. Keeping the connection open.`、`Sent: hello`、`Sent: world`。
+   - 上位机日志应出现 `收到 ... 数据: hello` / `world`，同一连接不应出现“连接已断开”。
+   - 如果连接或发送失败，固件会关闭旧连接，2 秒后自动重连；重连后从 `hello` 重新开始。
+
+5. **停止和重新运行**
+
+   按开发板 RESET 可以重新启动；断开网络或上位机后，固件会自动重试连接。串口只用于开发、烧录和查看日志，不是客户操作入口。
+
 ## 目录结构
 
 ```text
@@ -171,3 +225,16 @@ New-NetFirewallRule -DisplayName "WindTunnelServer TCP 9000" `
 发送间隔由 `SEND_INTERVAL_MS` 控制，默认 `5000` 毫秒。
 
 本阶段只实现 ESP32 侧的数据上行和长连接。上位机 Web 页面、客户输入指令下发、UDP 自动发现、正式协议头仍未实现。
+
+## 文档维护约定
+
+每次更新或优化本项目后，提交前按下面顺序检查，并同步更新 README：
+
+- [ ] “当前如何使用”是否仍能照着跑通？
+- [ ] WiFi / 服务器 IP / 端口等配置项是否变化？
+- [ ] 数据内容、发送周期、协议或消息格式是否变化？
+- [ ] 串口日志和上位机日志示例是否需要更新？
+- [ ] 编译、烧录、复位、重连步骤是否需要更新？
+- [ ] 新增或修改的功能是否已在“当前实现说明”中说明？
+
+任何功能变更都必须和“使用方法”一起更新，不能只提交代码。
