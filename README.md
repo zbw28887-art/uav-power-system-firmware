@@ -1,6 +1,6 @@
 # 无人机动力系统下位机开发（ESP32-S3）
 
-本仓库只包含下位机固件源码。上位机代码仓库：
+本仓库包含下位机固件源码和项目说明文档。上位机代码仓库：
 
 https://frp-oil.com:54935/dtsMaster/wind_tunnel
 
@@ -71,6 +71,24 @@ https://frp-oil.com:54935/dtsMaster/wind_tunnel
 5. **停止和重新运行**
 
    按开发板 RESET 可以重新启动；断开网络或上位机后，固件会自动重试连接。串口只用于开发、烧录和查看日志，不是客户操作入口。
+
+## 项目文档
+
+- [上下位机通信协议及数据格式说明（草案）](docs/communication-protocol.md)
+- [传感器数据采集初步方案（草案）](docs/sensor-acquisition-plan.md)
+- [联调演示视频录制步骤](docs/demo-video-guide.md)
+
+## 交付物对照
+
+| 交付物 | 位置/状态 |
+|---|---|
+| 硬件采购清单及原型搭建照片 | 由硬件负责人提供，不在本仓库范围内 |
+| 上下位机通信协议及数据格式说明 | [docs/communication-protocol.md](docs/communication-protocol.md)（草案） |
+| 通信程序源码 | 本仓库 `main/`，已实现 WiFi/TCP 长连接和 hello/world 周期发送 |
+| 联调演示视频 | 按 [docs/demo-video-guide.md](docs/demo-video-guide.md) 录制，视频文件单独提交 |
+| 传感器数据采集初步方案 | [docs/sensor-acquisition-plan.md](docs/sensor-acquisition-plan.md)（草案） |
+
+协议文档和传感器方案目前是初步设计，具体实现时会按实际情况更新。
 
 ## 目录结构
 
