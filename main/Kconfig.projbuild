@@ -1,0 +1,30 @@
+menu "Wind Tunnel hello demo"
+
+    config WT_WIFI_SSID
+        string "WiFi SSID (2.4 GHz)"
+        default ""
+        help
+            SSID of the WiFi network that the ESP32-S3 and the upper computer
+            share. ESP32-S3 only works on 2.4 GHz WiFi.
+
+    config WT_WIFI_PASSWORD
+        string "WiFi password"
+        default ""
+        help
+            WiFi password. Leave empty for an open network.
+
+    config WT_SERVER_IP
+        string "Upper computer IPv4 address"
+        default "192.168.1.100"
+        help
+            IPv4 address shown by the Windows WindTunnelServer window.
+            The ESP32-S3 and the PC must be on the same LAN.
+
+    config WT_SERVER_PORT
+        int "Upper computer TCP port"
+        default 9000
+        range 1 65535
+        help
+            WindTunnelServer listens on TCP 0.0.0.0:9000 by default.
+
+endmenu
